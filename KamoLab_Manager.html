@@ -1,0 +1,1024 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KamoLab Manager</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#23313d;font:15px 'Segoe UI',Meiryo,sans-serif}header{background:#18394a;color:white;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{margin:0;font-size:24px;letter-spacing:.04em}header small{color:#b9d6df}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #cad5da;border-radius:6px;background:white;color:#23313d;padding:9px 13px}button:hover{background:#e5f0f2}button:disabled{opacity:.45;cursor:default}button.primary{background:#126e74;color:white;border-color:#126e74}button.danger{color:#a12c37}main{max-width:1600px;margin:auto;padding:20px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px}aside,article{background:white;border:1px solid #dce3e7;border-radius:10px;min-width:0}aside{padding:14px;align-self:start;position:sticky;top:10px}input,select,textarea{width:100%;border:1px solid #cbd5db;border-radius:5px;padding:9px;background:#fff;color:inherit}textarea{resize:vertical;min-height:85px}label{display:block;font-size:13px;color:#526470;margin-bottom:5px}aside input,aside select{margin-bottom:8px}#list{height:58vh;overflow:auto;border-top:1px solid #e1e7ea}.person{display:block;width:100%;border:0;border-bottom:1px solid #e8edef;border-radius:0;text-align:left;padding:10px 9px}.person.active{background:#dceef0;border-left:4px solid #126e74}.person strong{display:block;overflow-wrap:anywhere}.person small{display:block;color:#61727e;margin-top:4px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:#667984;font-size:13px}.top{padding:22px 24px;border-bottom:1px solid #e0e7eb}.top h2{margin:8px 0;font-size:26px;overflow-wrap:anywhere}.section{padding:20px 24px;border-bottom:1px solid #e0e7eb}.section h3{font-size:16px;margin:0 0 15px;color:#12636a}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wide{grid-column:1/-1}.notice{margin:0 20px;padding:10px 14px;background:#e9f3f4;border-radius:5px;color:#24555c}#message{min-height:20px}.history{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fa;padding:12px;margin:8px 0;border-radius:5px}.history .toolbar{justify-content:space-between}.hidden{display:none}dialog{width:min(650px,90vw);border:1px solid #cad5da;border-radius:10px;padding:22px}dialog::backdrop{background:#0006}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}footer{padding:12px 24px;text-align:center;color:#60717b;font-size:12px}@media(max-width:800px){main{grid-template-columns:1fr;padding:10px}aside{position:static}#list{height:200px}.fields{grid-template-columns:1fr}.section,.top{padding:15px}}@media print{header,aside,footer,.toolbar,button,.notice,#historyAdd{display:none!important}main{display:block;padding:0}article{border:0}textarea{min-height:120px}}
+
+[hidden]{display:none!important}#photoZone{border:1px dashed #8ba8ad;border-radius:8px;padding:12px}
+#photoZone:focus,#photoZone.dragging{outline:2px solid #126e74}
+#photoPreview{max-width:240px;max-height:160px;object-fit:contain;border-radius:6px;margin-bottom:8px}
+#photoPreview.wideImage,#snapshotPreview{display:block;width:100%;height:auto;max-width:100%;max-height:none;cursor:zoom-in}
+@media print{#photoZone .toolbar,#photoZone p{display:none}}
+
+#snapshotPreview{margin:10px 0;width:auto;max-width:100%;height:auto}
+#linkDialog{width:min(980px,94vw);max-height:92vh;overflow:auto}
+#linkRecent{width:auto}
+#linkBounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.link-card{border-top:1px solid #d8e4eb;padding:8px 0}
+.link-card img{width:auto;max-width:100%;height:auto}
+#snapshotDialog{width:min(1650px,96vw);max-width:none;max-height:96vh;overflow:auto}
+#snapshotFull{display:block;max-width:none;margin-top:12px}
+
+#storageCapacity{margin-top:4px}
+#splitFiles{display:flex;flex-wrap:wrap;gap:8px}
+@media print{#storageCapacity{display:none}}
+</style><header><div><h1>KamoLab Manager</h1><small>NETWORK & RELATIONSHIP MANAGEMENT · PUBLIC EDITION 1.9</small></div><div class="toolbar"><button id="stats">By country</button><button id="backup">Back up (JSON)</button><button id="splitBackup">Split backup</button><button id="restore">Restore JSON</button><button id="csv">Export CSV</button><button id="profileImport">Import profiles (JSON)</button><button id="excelImport">Add from Excel</button><button id="linkOpen">Link images in bulk</button><button id="import">Import CSV</button><button id="snapshotRangeOpen">Remove screenshots in bulk</button></div></header><p class="notice" id="notice">Save changes to keep data in this browser. Use a JSON backup to keep a separate copy.</p><p id="storageCapacity" class="notice" aria-live="polite"></p><main><aside><div class="toolbar" style="justify-content:space-between;margin-bottom:12px"><strong id="count"></strong><button class="primary" id="new">+ New record</button></div><input id="numberSearch" type="text" placeholder="Search by record number" aria-label="Search by record number"><input id="search" placeholder="Search names, locations, organizations, fields and notes"><select id="countryFilter"><option value="">All countries or regions</option></select><select id="ratingFilter"><option value="">All record types</option><option>Contact</option><option>Organization</option><option>Other</option><option value="Unassigned">Unassigned</option></select><select id="statusFilter"><option value="">All task statuses</option><option>To do</option><option>In progress</option><option>Done</option><option>On hold</option></select><div id="list"></div></aside><article><div class="top"><div class="toolbar" style="justify-content:space-between"><span id="position" class="muted"></span><div class="toolbar"><button id="prev">← Previous</button><button id="next">Next →</button><button id="print">Print</button></div></div><h2 id="heading"></h2><div id="subtitle" class="muted"></div><div class="toolbar" style="margin-top:14px"><button class="primary" id="save">Save changes</button><button id="cancel">Cancel changes</button><button class="danger" id="delete">Delete</button><span id="message" role="status" class="muted"></span></div></div><div id="editor"><section class="section"><h3>Basic details</h3><div id="snapshotSection">
+<div class="toolbar"><button id="chooseSnapshot">Attach screenshot</button><button id="openSnapshot" hidden>Open full size</button><button id="removeSnapshot" hidden>Remove screenshot</button></div>
+<img id="snapshotPreview" alt="Saved screenshot" hidden>
+<input type="file" id="snapshotFile" accept="image/png,image/jpeg,image/webp" hidden>
+</div><br><div id="photoZone" tabindex="0" aria-label="Add or replace thumbnail">
+<img id="photoPreview" alt="Thumbnail" hidden>
+<div class="toolbar"><button id="choosePhoto">Choose image</button><button id="removePhoto" hidden>Remove image</button></div>
+<p class="muted">Drop an image here or focus this area and press Ctrl+V. Wide images are stored as screenshots. Then save changes.</p>
+</div><br><div class="fields" id="basic"></div></section><section class="section"><h3>Notes and follow-up</h3><div class="fields" id="internal"></div></section><section class="section"><h3>Activity log</h3><div id="history"></div><div id="historyAdd"><div class="fields"><div><label for="logdate">Date</label><input type="date" id="logdate"></div><div><label for="logtype">Type</label><select id="logtype"><option>LinkedIn</option><option>Email</option><option>Meeting</option><option>Other</option></select></div><div class="wide"><label for="logtext">Details or message</label><textarea id="logtext" placeholder="Record an activity"></textarea></div></div><button id="addlog" style="margin-top:8px">+ Add activity and save</button></div></section></div></article></main><footer>KamoLab, Inc. · Data stays in this browser. Keep a separate JSON backup. <button type="button" id="contributorsOpen">Core Contributors</button> <span>This is not an official LinkedIn tool. Provided without warranty.</span></footer>
+<dialog id="contributorsDialog" aria-label="Core Contributors"><h2>Core Contributors</h2><p>Contributors who opt in will be credited by name, with their LinkedIn profile link.</p><button type="button" id="contributorsClose">Close</button></dialog><input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="file" hidden><dialog id="linkDialog" aria-label="Link images in bulk">
+<div id="linkControls"><h2>Link images in bulk</h2>
+<form id="linkForm">
+<label><input id="linkRecent" type="checkbox"> <span id="linkRecentCount"></span></label>
+<label for="linkStart">First record number</label><input id="linkStart" inputmode="numeric">
+<p id="linkFilesLabel">Images for this batch (PNG and JPEG)</p>
+<button type="button" id="chooseLinkFiles" aria-describedby="linkFilesLabel linkFileStatus">Choose files</button>
+<span id="linkFileStatus" role="status">No files selected</span>
+<input type="file" id="linkFiles" accept="image/png,image/jpeg,.png,.jpg,.jpeg" multiple hidden>
+<p>Images are sorted by filename, with numbers in natural order. Match that order to the Excel rows.</p>
+<details><summary>Adjust crop</summary>
+<p>Use percentages of the full image. For the whole image, set Left and Top to 0 and Right and Bottom to 100.</p>
+<div id="linkBounds">
+<label>Left (%)<input id="linkLeft" type="number" min="0" max="100" step="0.1" value="6.4" required></label>
+<label>Top (%)<input id="linkTop" type="number" min="0" max="100" step="0.1" value="25.2" required></label>
+<label>Right (%)<input id="linkRight" type="number" min="0" max="100" step="0.1" value="66.8" required></label>
+<label>Bottom (%)<input id="linkBottom" type="number" min="0" max="100" step="0.1" value="94.1" required></label>
+</div></details>
+<div class="toolbar">
+<button type="submit">Preview matches</button>
+<button id="linkCommit" type="button" class="primary" disabled>Save images</button>
+<button id="linkClose" type="button">Close</button>
+</div>
+</form>
+<p id="linkStatus" role="status"></p><div id="linkCards"></div></div>
+</dialog><dialog id="snapshotRangeDialog" aria-labelledby="snapshotRangeTitle">
+<h2 id="snapshotRangeTitle">Remove screenshots in bulk</h2>
+<p>Choose the first and last record numbers. This removes only saved screenshots.</p>
+<form id="snapshotRangeForm">
+ <div class="fields">
+  <div><label for="snapshotRangeStart">First record number</label><input id="snapshotRangeStart" inputmode="numeric" required></div>
+  <div><label for="snapshotRangeEnd">Last record number</label><input id="snapshotRangeEnd" inputmode="numeric" required></div>
+ </div>
+ <p id="snapshotRangeInfo" role="status"></p>
+ <div class="toolbar">
+  <button type="submit" class="danger" id="snapshotRangeDelete" disabled>Remove images</button>
+  <button type="button" id="snapshotRangeClose">Close</button>
+ </div>
+</form>
+</dialog><dialog id="snapshotDialog"><form method="dialog"><button>Close</button></form><img id="snapshotFull" alt="Saved screenshot at original size"></dialog><dialog id="splitDialog" aria-label="Split backup">
+<h2>Split backup</h2><p id="splitInfo"></p>
+<div id="splitFiles"></div>
+<p>To restore a split backup, select all of its files together in Restore JSON.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog><dialog id="modal"><h2 id="modalTitle"></h2><div id="modalBody" style="max-height:65vh;overflow:auto"></div><button id="close" style="margin-top:12px">Close</button></dialog><script id="seed" type="application/json">[]</script><script>
+'use strict';const $=id=>document.getElementById(id), seed=JSON.parse($('seed').textContent);let records, selected, dirty=false, fresh=false, visible=[], mode='', photoDraft, snapshotDraft, busy=false;
+const basic=[['number','Record number'],['name','Name'],['date','Date added','date'],['country','Country or region'],['category','Category'],['org','Organization or role','textarea'],['skills','Field or details','textarea'],['email','Email'],['website','Website'],['extra','Extra field']];const internal=[['rating','Record type',['','Contact','Organization','Other']],['status','Task status',['','To do','In progress','Done','On hold']],['followup','Next action'],['note','Notes','textarea']];
+const defs=[...basic,...internal];const labels=Object.fromEntries(defs.map(x=>[x[0],x[1]]));function valid(a){return Array.isArray(a)&&a.every(r=>r&&typeof r.id==='string'&&typeof r.name==='string'&&r.name.trim()&&(r.photo===undefined||validPhoto(r.photo))&&(r.snapshot===undefined||validSnapshot(r.snapshot))&&Array.isArray(r.history)&&r.history.every(h=>h&&typeof h.text==='string'&&typeof h.date==='string'&&typeof h.type==='string')&&defs.every(([k])=>r[k]===undefined||typeof r[k]==='string'))&&new Set(a.map(r=>r.id)).size===a.length}
+let db, revision;
+function validPhoto(value){
+ return typeof value==='string'&&value.length<=65000&&
+  /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+function validSnapshot(value){
+ return typeof value==='string'&&value.length<=24+Math.ceil(16*1024*1024/3)*4&&
+  /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+async function isPngFile(file){
+ const signature=new Uint8Array(await file.slice(0,8).arrayBuffer());
+ return signature.length===8&&[137,80,78,71,13,10,26,10].every((byte,index)=>byte===signature[index]);
+}
+async function storedSnapshot(file){
+ if(file.size>16*1024*1024)throw Error('Choose a screenshot no larger than 16 MB.');
+ const png=await isPngFile(file);
+ if(!png&&file.type!=='image/jpeg')return compactPhoto(file,1920,0.88,validSnapshot);
+ const input=png&&file.type!=='image/png'?new Blob([file],{type:'image/png'}):file;
+ const image=await createImageBitmap(input);
+ image.close();
+ const data=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error);
+  reader.readAsDataURL(input);
+ });
+ if(!validSnapshot(data))throw Error('Choose a PNG or JPEG image.');
+ return data;
+}
+function requestResult(request){
+ return new Promise((resolve,reject)=>{
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+function transactionDone(transaction){
+ return new Promise((resolve,reject)=>{
+  transaction.oncomplete=resolve;
+  transaction.onabort=()=>reject(transaction.error||Error('The save was interrupted.'));
+ });
+}
+async function openStorage(){
+ const request=indexedDB.open('KamoLabManagerPublic',1);
+ request.onupgradeneeded=()=>{
+  request.result.createObjectStore('people',{keyPath:'id'});
+  request.result.createObjectStore('metadata');
+ };
+ db=await requestResult(request);
+ db.onversionchange=()=>db.close();
+ const read=db.transaction(['metadata','people'],'readonly');
+ const [meta,people]=await Promise.all([
+  requestResult(read.objectStore('metadata').get('state')),
+  requestResult(read.objectStore('people').getAll())
+ ]);
+ if(meta){
+  const lookup=new Map(people.map(person=>[person.id,person]));
+  return {revision:meta.revision,records:meta.ids.map(id=>lookup.get(id))};
+ }
+ records=[];
+ revision=undefined;
+ await commit(seed);
+ return {records,revision};
+}
+async function commit(next){
+ const tx=db.transaction(['metadata','people'],'readwrite');
+ const done=transactionDone(tx);
+ const metadata=tx.objectStore('metadata');
+ const people=tx.objectStore('people');
+ let problem;
+ const check=metadata.get('state');
+ check.onsuccess=()=>{
+  if(check.result?.revision!==revision){
+   problem=Error('Data changed in another window. Reload before making changes.');
+   tx.abort();
+   return;
+  }
+  const previous=new Map(records.map(person=>[person.id,person]));
+  const ids=next.map(person=>person.id);
+  const keep=new Set(ids);
+  for(const id of previous.keys())if(!keep.has(id))people.delete(id);
+  for(const person of next)if(previous.get(person.id)!==person)people.put(person);
+  metadata.put({revision:(revision||0)+1,ids},'state');
+ };
+ try{await done}catch(error){throw problem||error}
+ revision=(revision||0)+1;
+ records=next;
+ void showStorageCapacity();
+}
+async function run(work,startup=false){
+ if(busy)return;
+ busy=true;
+ document.body.inert=true;
+ try{await work()}
+ catch(error){
+  const message=error.name==='QuotaExceededError'?'The browser could not allocate enough storage.':error.message;
+  if(startup)$('notice').textContent='Could not open the database. '+message;
+  alert(message);
+ }finally{
+  busy=false;
+  document.body.inert=startup&&!records?.length&&revision===undefined;
+ }
+}
+$('contributorsOpen').onclick=()=>$('contributorsDialog').showModal();
+$('contributorsClose').onclick=()=>$('contributorsDialog').close();
+function resetSelection(id=records[0]?.id){
+ countries();
+ selected=id;
+ fresh=!id;
+ fill(current());
+}
+function el(tag,text,cls){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}function makeFields(id,ds){for(const [k,label,type] of ds){let box=el('div');if(type==='textarea'||k==='followup')box.className='wide';let l=el('label',label);l.htmlFor='f_'+k;let inp;if(Array.isArray(type)){inp=el('select');for(let v of type){let o=el('option',v||'Not set');o.value=v;inp.append(o)}}else if(type==='textarea'){inp=el('textarea');inp.rows=k==='note'?5:3}else{inp=el('input');inp.type=type||'text'}inp.id='f_'+k;inp.addEventListener('input',()=>{dirty=true;$('message').textContent='Unsaved changes'});box.append(l,inp);$(id).append(box)}}makeFields('basic',basic);makeFields('internal',internal);function today(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}$('logdate').value=today();function current(){return records.find(r=>r.id===selected)}function guard(){return (!dirty&&!$('logtext').value.trim())||confirm('Discard unsaved changes?')}function countryKey(value){
+ const name=String(value??'').split(/[（(]/,1)[0].trim();
+ return name;
+}
+function highestNumber(people){
+ return people.reduce((max,person)=>{
+  const key=numberKey(person.number);
+  const value=Number(key);
+  return /^\d+$/.test(key)&&Number.isSafeInteger(value)&&value>max?value:max;
+ },0);
+}
+function countries(){let old=$('countryFilter').value;let arr=[...new Set(records.map(r=>countryKey(r.country)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'));$('countryFilter').replaceChildren(new Option('All countries or regions',''));for(let v of arr)$('countryFilter').add(new Option(v,v));$('countryFilter').value=arr.includes(old)?old:''}function numberKey(value){
+ const text=String(value??'').normalize('NFKC').trim().toLowerCase();
+ return /^\d+$/.test(text)?text.replace(/^0+(?=\d)/,''):text;
+}
+const numberOrder=new Intl.Collator('en',{numeric:true});
+function navigationRecords(){
+ if(!numberKey($('numberSearch').value))return visible;
+ return [...records].sort((a,b)=>{
+  const first=numberKey(a.number),second=numberKey(b.number);
+  if(!first||!second)return Number(!first)-Number(!second);
+  return numberOrder.compare(first,second);
+ });
+}
+function refresh(){
+ const number=numberKey($('numberSearch').value);
+ const q=$('search').value.trim().toLowerCase();
+ const country=$('countryFilter').value;
+ const rating=$('ratingFilter').value;
+ const status=$('statusFilter').value;
+ visible=records.filter(person=>{
+  if(number)return numberKey(person.number)===number;
+  return (!country||countryKey(person.country)===country)&&
+   (!rating||(rating==='Unassigned'?!person.rating:person.rating===rating))&&
+   (!status||person.status===status)&&
+   (!q||[...defs.map(([key])=>person[key]||''),...person.history.map(entry=>entry.text)].join(' ').toLowerCase().includes(q));
+ });
+ $('count').textContent=visible.length+' / '+records.length+' records';
+ $('list').replaceChildren();
+ for(const person of visible){
+  const button=el('button',undefined,'person'+(person.id===selected?' active':''));
+  button.append(el('strong',person.name),el('small',[
+   person.number?'#'+person.number:'',person.country,person.rating,person.status
+  ].filter(Boolean).join(' · ')));
+  button.onclick=()=>choose(person.id);
+  $('list').append(button);
+ }
+ const sequence=navigationRecords();
+ const index=sequence.findIndex(person=>person.id===selected);
+ $('position').textContent=fresh?'New record':index>=0?(index+1)+' / '+sequence.length:'Outside search results';
+ $('prev').disabled=index<=0;
+ $('next').disabled=index<0||index>=sequence.length-1;
+}
+function moveSelection(step){
+ const sequence=navigationRecords();
+ const index=sequence.findIndex(person=>person.id===selected);
+ const target=index<0?undefined:sequence[index+step];
+ if(!target)return;
+ choose(target.id,numberKey($('numberSearch').value)?(target.number||''):undefined);
+}
+function fill(r){photoDraft=r?.photo;showPhoto();snapshotDraft=r?.snapshot;showSnapshot();for(let [k] of defs)$('f_'+k).value=r?.[k]||'';$('heading').textContent=r?.name||'New record';$('subtitle').textContent=[r?.country,r?.category].filter(Boolean).join(' · ');$('logtext').value='';$('logdate').value=today();$('message').textContent='';dirty=false;$('editor').style.display='';$('delete').disabled=fresh;renderHistory(r?.history||[]);refresh()}function choose(id,numberInput){if(!guard())return;if(numberInput!==undefined)$('numberSearch').value=numberInput;selected=id;fresh=false;fill(current())}function renderHistory(h){$('history').replaceChildren();if(!h.length)$('history').append(el('p','No activity recorded yet.','muted'));h.forEach((x,i)=>{let b=el('div',undefined,'history'), row=el('div',undefined,'toolbar'), del=el('button','Delete');del.onclick=()=>run(async()=>{
+ if(!confirm('Delete this activity?'))return;
+ const r=current();
+ const history=r.history.filter((_,index)=>index!==i);
+ await commit(records.map(person=>person===r?{...r,history}:person));
+ renderHistory(history);
+ refresh();
+});row.append(el('strong',x.date+' · '+x.type),del);b.append(row,el('p',x.text));$('history').append(b)})}async function save(log){
+ const base=fresh?{id:'p_'+crypto.randomUUID(),history:[]}:current();
+ if(!base)return;
+ const vals=Object.fromEntries(defs.map(([k])=>[k,$('f_'+k).value.trim()]));
+ if(!vals.name){alert('Enter a name');return}
+ const number=numberKey(vals.number);
+ const name=nameKey(vals.name);
+ const others=records.filter(person=>person.id!==base.id);
+ const clashes=[];
+ if(number&&others.some(person=>numberKey(person.number)===number))clashes.push('Record number');
+ if(others.some(person=>nameKey(person.name)===name))clashes.push('Name');
+ if(clashes.length&&!confirm(clashes.join(' and ')+' matches an existing record. Save anyway?'))return;
+ const r={...base,...vals,history:log?[...base.history,log]:base.history};
+ if(photoDraft)r.photo=photoDraft;
+ else delete r.photo;
+ if(snapshotDraft)r.snapshot=snapshotDraft;
+ else delete r.snapshot;
+ await commit(fresh?[...records,r]:records.map(person=>person===base?r:person));
+ selected=r.id;
+ fresh=false;
+ countries();
+ fill(r);
+ $('message').textContent='Saved.';
+}
+function download(name,data,type){let a=el('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}$('save').onclick=()=>run(async()=>{let text=$('logtext').value.trim();await save(text?{date:$('logdate').value||today(),type:$('logtype').value,text}:undefined)});$('cancel').onclick=()=>{if(guard()){fresh=false;selected=current()?.id||records[0]?.id;fill(current())}};$('new').onclick=()=>{if(!guard())return;fresh=true;selected=null;fill({number:String(Math.max(0,...records.map(r=>Number(r.number)||0))+1),date:today()});$('f_name').focus()};$('delete').onclick=()=>run(async()=>{
+ const r=current();
+ if(r&&confirm(r.name+': delete this record?')){
+  await commit(records.filter(person=>person!==r));
+  resetSelection();
+ }
+});
+$('addlog').onclick=()=>run(async()=>{
+ const text=$('logtext').value.trim();
+ if(!text){alert('Enter the activity details.');return}
+ await save({date:$('logdate').value||today(),type:$('logtype').value,text});
+});
+$('prev').onclick=()=>moveSelection(-1);$('next').onclick=()=>moveSelection(1);for(let id of ['numberSearch','search','countryFilter','ratingFilter','statusFilter'])$(id).addEventListener('input',refresh);$('print').onclick=()=>window.print();$('backup').onclick=()=>{if(dirty||$('logtext').value.trim()){alert('Save your changes first.');return}download('KamoLab_Manager_'+today()+'.json',JSON.stringify({format:'KamoLabManager',version:2,records},null,2),'application/json')};const csvKeys=['number','extra','date','category','name','country','org','skills','note','email','website','rating','status','followup'];function cell(v){v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}$('csv').onclick=()=>{if(dirty){alert('Save your changes first.');return}download('KamoLab_Manager_'+today()+'.csv','\ufeff'+[csvKeys.map(k=>cell(labels[k])).join(','),...records.map(r=>csvKeys.map(k=>cell(r[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8')};function parseCSV(s){s=s.replace(/^\uFEFF/,'');let rows=[],row=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(q){if(c==='"'&&s[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"'&&!v)q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(q)throw Error('A quoted CSV field is not closed.');if(v||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}return rows}function csvImportValue(value){
+ return /^'[=+\-@\t\r]/.test(value)?value.slice(1):value;
+}
+async function importCSV(text){
+ const rows=parseCSV(text);
+ if(!rows.length)throw Error('The CSV file is empty.');
+ const keys=rows.shift().map(header=>Object.keys(labels).find(key=>labels[key]===header.trim()));
+ if(!keys.includes('name'))throw Error('A Name column is required. Use the exported CSV headers.');
+ const copy=[...records];
+ const lookup=new Map();
+ for(const [index,person] of copy.entries()){
+  const key=nameKey(person.name);
+  lookup.set(key,lookup.has(key)?-1:index);
+ }
+ let added=0,updated=0;
+ const additions=[];
+ for(const row of rows){
+  const vals={};
+  keys.forEach((key,index)=>{
+   if(key&&row[index]!==undefined&&row[index]!=='')vals[key]=csvImportValue(row[index]);
+  });
+  if(!vals.name?.trim())continue;
+  const key=nameKey(vals.name);
+  const index=lookup.get(key);
+  if(index===-1)throw Error('Duplicate name: '+vals.name);
+  if(index!==undefined){
+   copy[index]={...copy[index],...vals};
+   updated++;
+  }else{
+   lookup.set(key,copy.length);
+   additions.push(copy.length);
+   copy.push({...Object.fromEntries(defs.map(([field])=>[field,''])),...vals,id:'p_'+crypto.randomUUID(),history:[]});
+   added++;
+  }
+ }
+ let number=highestNumber(copy.slice(0,records.length));
+ if(number+added>Number.MAX_SAFE_INTEGER)throw Error('Automatic numbering limit exceeded.');
+ for(const index of additions)copy[index].number=String(++number);
+ if(!confirm('New: '+added+', updated: '+updated+'. Matching names are updated. Blank fields are kept. Continue?'))return;
+ await commit(copy);
+ resetSelection();
+}
+function showPhoto(){
+ const img=$('photoPreview');
+ img.hidden=!photoDraft;
+ $('removePhoto').hidden=!photoDraft;
+ if((img.getAttribute('src')||'')===(photoDraft||''))return;
+ img.classList.remove('wideImage');
+ if(photoDraft)img.src=photoDraft;
+ else img.removeAttribute('src');
+}
+function isWideImage(image){
+ return image.width>=image.height*1.35;
+}
+$('photoPreview').onload=()=>{
+ const img=$('photoPreview');
+ img.classList.toggle('wideImage',isWideImage({width:img.naturalWidth,height:img.naturalHeight}));
+};
+$('photoPreview').onclick=()=>{if(photoDraft)openImage(photoDraft)};
+$('snapshotPreview').onclick=()=>{if(snapshotDraft)openImage(snapshotDraft)};
+async function compactPhoto(file,maxDimension=240,quality=0.74,validate=validPhoto,routeWide=false){
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024){
+  throw Error('Choose a PNG, JPEG or WebP image no larger than 16 MB.');
+ }
+ const image=await createImageBitmap(file);
+ try{
+  const snapshot=routeWide&&isWideImage(image);
+  if(snapshot)return {jpeg:await storedSnapshot(file),snapshot:true};
+  const canvas=el('canvas');
+  const scale=Math.min(1,maxDimension/Math.max(image.width,image.height));
+  canvas.width=Math.max(1,Math.round(image.width*scale));
+  canvas.height=Math.max(1,Math.round(image.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.fillStyle='white';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const jpeg=canvas.toDataURL('image/jpeg',quality);
+  if(!validate(jpeg))throw Error('The image could not be converted within the storage limit.');
+  if(routeWide)return {jpeg,snapshot};
+  return jpeg;
+ }finally{image.close()}
+}
+function editPhoto(photo){
+ photoDraft=photo;
+ showPhoto();
+ dirty=true;
+ $('message').textContent='Unsaved changes';
+}
+function attachPhoto(file){
+ if(file)run(async()=>{
+  const {jpeg,snapshot}=await compactPhoto(file,240,0.74,validPhoto,true);
+  if(snapshot)editSnapshot(jpeg);
+  else editPhoto(jpeg);
+ });
+}
+$('choosePhoto').onclick=()=>{$('photoFile').value='';$('photoFile').click()};
+$('photoFile').onchange=()=>attachPhoto($('photoFile').files[0]);
+$('removePhoto').onclick=()=>editPhoto(undefined);
+const zone=$('photoZone');
+zone.ondragover=event=>{event.preventDefault();zone.classList.add('dragging')};
+zone.ondragleave=()=>zone.classList.remove('dragging');
+zone.ondrop=event=>{
+ event.preventDefault();
+ zone.classList.remove('dragging');
+ attachPhoto(event.dataTransfer.files[0]);
+};
+window.addEventListener('dragover',event=>{
+ if(Array.from(event.dataTransfer.types).includes('Files'))event.preventDefault();
+});
+window.addEventListener('drop',event=>{if(event.dataTransfer.files.length)event.preventDefault()});
+zone.onpaste=event=>{
+ const image=Array.from(event.clipboardData.items).find(item=>item.kind==='file'&&item.type.startsWith('image/'));
+ if(image){event.preventDefault();attachPhoto(image.getAsFile())}
+};
+$('numberSearch').addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&visible.length===1)choose(visible[0].id);
+});
+function showSnapshot(){
+ const preview=$('snapshotPreview');
+ preview.hidden=$('openSnapshot').hidden=$('removeSnapshot').hidden=!snapshotDraft;
+ if(snapshotDraft)preview.src=snapshotDraft;
+ else preview.removeAttribute('src');
+}
+function editSnapshot(value){
+ snapshotDraft=value;
+ showSnapshot();
+ dirty=true;
+ $('message').textContent='Unsaved changes';
+}
+$('chooseSnapshot').onclick=()=>{$('snapshotFile').value='';$('snapshotFile').click()};
+$('snapshotFile').onchange=()=>{
+ const file=$('snapshotFile').files[0];
+ if(file)run(async()=>editSnapshot(await storedSnapshot(file)));
+};
+$('removeSnapshot').onclick=()=>editSnapshot(undefined);
+
+function snapshotRangeNumber(value){
+ const key=numberKey(value);
+ const number=Number(key);
+ return /^\d+$/.test(key)&&Number.isSafeInteger(number)&&number>0?number:null;
+}
+function snapshotRangePlan(people,first,last){
+ if(first===null||last===null||first>last)return null;
+ const targets=people.filter(person=>{
+  const number=snapshotRangeNumber(person.number);
+  return person.snapshot&&number!==null&&number>=first&&number<=last;
+ });
+ return {first,last,targets};
+}
+function renderSnapshotRange(){
+ const plan=snapshotRangePlan(records,snapshotRangeNumber($('snapshotRangeStart').value),
+  snapshotRangeNumber($('snapshotRangeEnd').value));
+ $('snapshotRangeInfo').textContent=plan
+  ?plan.first+'-'+plan.last+'. Images: '+plan.targets.length+' records'
+  :'Enter the first and last record numbers in ascending order.';
+ $('snapshotRangeDelete').disabled=!plan?.targets.length;
+ return plan;
+}
+$('snapshotRangeOpen').onclick=()=>{
+ if(dirty||$('logtext').value.trim()){alert('Save or cancel the current edits first.');return}
+ $('snapshotRangeForm').reset();
+ renderSnapshotRange();
+ $('snapshotRangeDialog').showModal();
+};
+$('snapshotRangeForm').addEventListener('input',renderSnapshotRange);
+$('snapshotRangeClose').onclick=()=>{if(!busy)$('snapshotRangeDialog').close()};
+$('snapshotRangeDialog').addEventListener('cancel',event=>{if(busy)event.preventDefault()});
+$('snapshotRangeForm').onsubmit=event=>{
+ event.preventDefault();
+ run(async()=>{
+  if(dirty||$('logtext').value.trim())return;
+  const plan=renderSnapshotRange();
+  if(!plan?.targets.length)return;
+  if(!confirm('Record number '+plan.first+'-'+plan.last+' — screenshots: '+plan.targets.length+'. Remove them?'))return;
+  const ids=new Set(plan.targets.map(person=>person.id));
+  await commit(records.map(person=>{
+   if(!ids.has(person.id))return person;
+   const {snapshot,...withoutSnapshot}=person;
+   return withoutSnapshot;
+  }));
+  $('snapshotRangeDialog').close();
+  if(current())fill(current());
+  else refresh();
+  $('message').textContent='Screenshots: '+ids.size+' removed.';
+ });
+};
+
+function openImage(source){
+ $('snapshotFull').src=source;
+ $('snapshotDialog').showModal();
+}
+$('openSnapshot').onclick=()=>{if(snapshotDraft)openImage(snapshotDraft)};
+function nameKey(name){
+ return name.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
+}
+async function prepareProfiles(data){
+ if(data?.format!=='KamoLabProfiles'||data.version!==1||!Array.isArray(data.profiles)||!data.profiles.length){
+  throw Error('Invalid profile-import JSON.');
+ }
+ const next=[...records];
+ const lookup=new Map();
+ for(const [index,person] of records.entries()){
+  const key=nameKey(person.name);
+  lookup.set(key,lookup.has(key)?-1:index);
+ }
+ const seen=new Set();
+ const added=[],updated=[];
+ let unchanged=0;
+ let number=records.reduce((max,person)=>Math.max(max,Number(person.number)||0),0);
+ for(const [row,input] of data.profiles.entries()){
+  if(!input||typeof input.name!=='string'||!input.name.trim()){
+   throw Error((row+1)+': name is required.');
+  }
+  const key=nameKey(input.name);
+  const index=lookup.get(key);
+  if(seen.has(key)||index===-1)throw Error('Ambiguous name: '+input.name);
+  seen.add(key);
+  const fields={};
+  for(const field of ['country','org','skills','category']){
+   const value=input[field];
+   if(value===undefined||value===null)continue;
+   if(typeof value!=='string')throw Error((row+1)+': invalid basic information.');
+   if(value.trim())fields[field]=value.trim();
+  }
+  if(input.photo!==undefined&&input.photo!==null&&input.photo!==''){
+   if(!validPhoto(input.photo))throw Error((row+1)+': the thumbnail must be a small JPEG data URL.');
+   const image=await createImageBitmap(await (await fetch(input.photo)).blob());
+   image.close();
+   fields.photo=input.photo;
+  }
+  if(input.snapshot!==undefined&&input.snapshot!==null&&input.snapshot!==''){
+   if(!validSnapshot(input.snapshot))throw Error((row+1)+': the screenshot must be a PNG or JPEG data URL.');
+   const blob=await (await fetch(input.snapshot)).blob();
+   const image=await createImageBitmap(blob);
+   image.close();
+   fields.snapshot=input.snapshot;
+  }
+  if(index===undefined){
+   next.push({id:'p_'+crypto.randomUUID(),number:String(++number),name:input.name.trim(),...fields,history:[]});
+   added.push(input.name.trim());
+  }else{
+   const person=records[index];
+   if(Object.entries(fields).some(([field,value])=>person[field]!==value)){
+    next[index]={...person,...fields};
+    updated.push(person.name);
+   }else unchanged++;
+  }
+ }
+ return {next,added,updated,unchanged};
+}
+async function prepareSnapshotUpdates(data){
+ if(data.version!==1||!Array.isArray(data.profiles)||!data.profiles.length){
+  throw Error('Invalid screenshot-update JSON.');
+ }
+ const byNumber=new Map();
+ for(const person of records){
+  const key=numberKey(person.number);
+  byNumber.set(key,byNumber.has(key)?null:person);
+ }
+ const replacements=new Map();
+ const seen=new Set();
+ const skipped=[];
+ let unchanged=0;
+ for(const input of data.profiles){
+  if(!input||typeof input.number!=='string'||!input.number.trim()||
+   typeof input.name!=='string'||!input.name.trim()||!validSnapshot(input.snapshot)){
+   throw Error('Check the record number, name and image format.');
+  }
+  const key=numberKey(input.number);
+  if(seen.has(key))throw Error('Duplicate record number in the file: '+input.number);
+  seen.add(key);
+  const person=byNumber.get(key);
+  if(!person||nameKey(person.name)!==nameKey(input.name)){
+   skipped.push(input.number+' '+input.name);
+   continue;
+  }
+  if(person.snapshot===input.snapshot){unchanged++;continue}
+  const image=await createImageBitmap(await (await fetch(input.snapshot)).blob());
+  image.close();
+  replacements.set(person.id,{...person,snapshot:input.snapshot});
+ }
+ return {replacements,skipped,unchanged};
+}
+async function importSnapshotUpdates(data){
+ const {replacements,skipped,unchanged}=await prepareSnapshotUpdates(data);
+ const summary='Images updated: '+replacements.size+', unmatched: '+skipped.length+', unchanged: '+unchanged+' records';
+ const lines=[summary,...skipped.map(label=>'Unmatched: '+label)];
+ if(!replacements.size){alert(lines.join('\n'));return}
+ if(!confirm(lines.join('\n')+'\n\nReplace screenshots for matched records?'))return;
+ await commit(records.map(person=>replacements.get(person.id)||person));
+ resetSelection(selected);
+ $('message').textContent=summary;
+}
+
+async function importProfiles(data){
+ if(data?.format==='KamoLabSnapshotUpdate'){await importSnapshotUpdates(data);return}
+ const {next,added,updated,unchanged}=await prepareProfiles(data);
+ const summary='New: '+added.length+' records, Updated: '+updated.length+', unchanged: '+unchanged+' records';
+ if(!added.length&&!updated.length){alert(summary);return}
+ const lines=[summary];
+ for(const [label,names] of [['New',added],['Updated',updated]]){
+  if(names.length)lines.push(label+' '+names.slice(0,6).join(', ')+(names.length>6?' and more':''));
+ }
+ if(!confirm(lines.join('\n')+'\n\nContinue with the import?'))return;
+ const preferred=selected||next[records.length]?.id;
+ await commit(next);
+ resetSelection(preferred);
+ $('message').textContent=summary;
+}
+// XLSX is an Open Packaging ZIP. Read only the workbook parts needed for import.
+async function openExcel(file){
+ const limit=32*1024*1024;
+ if(file.size>limit)throw Error('Choose an Excel file no larger than 32 MB.');
+ const buffer=await file.arrayBuffer();
+ const view=new DataView(buffer);
+ const u16=offset=>view.getUint16(offset,true);
+ const u32=offset=>view.getUint32(offset,true);
+ let end=view.byteLength-22;
+ while(end>=Math.max(0,view.byteLength-65557)&&
+  (u32(end)!==0x06054b50||end+22+u16(end+20)!==view.byteLength))end--;
+ if(end<Math.max(0,view.byteLength-65557)||u16(end+4)||u16(end+6)){
+  throw Error('Choose a standard .xlsx file.');
+ }
+ const count=u16(end+10);
+ const directory=u32(end+16);
+ if(directory>end||u32(end+12)>end-directory)throw Error('Invalid Excel file structure.');
+ const entries=new Map();
+ const decoder=new TextDecoder();
+ let position=directory;
+ for(let i=0;i<count;i++){
+  if(position+46>end||u32(position)!==0x02014b50)throw Error('Invalid Excel file structure.');
+  const nameLength=u16(position+28);
+  const next=position+46+nameLength+u16(position+30)+u16(position+32);
+  if(next>end)throw Error('Invalid Excel file structure.');
+  const name=decoder.decode(new Uint8Array(buffer,position+46,nameLength));
+  entries.set(name,{flags:u16(position+8),method:u16(position+10),packed:u32(position+20),
+   size:u32(position+24),offset:u32(position+42)});
+  position=next;
+ }
+ return async name=>{
+  const part=entries.get(name);
+  if(!part)throw Error('Required workbook data is missing.');
+  const {flags,method,packed,size,offset}=part;
+  if((flags&1)||size>limit||offset+30>directory||u32(offset)!==0x04034b50){
+   throw Error('The Excel file is encrypted or damaged.');
+  }
+  const start=offset+30+u16(offset+26)+u16(offset+28);
+  if(start+packed>directory||![0,8].includes(method))throw Error('Unsupported Excel compression format.');
+  const bytes=new Uint8Array(buffer,start,packed);
+  if(method===0){
+   if(packed!==size)throw Error('The Excel file contains damaged data.');
+   return decoder.decode(bytes);
+  }
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader=stream.getReader();
+  let length=0;
+  let text='';
+  const xmlDecoder=new TextDecoder();
+  try{
+   for(;;){
+    const {value,done}=await reader.read();
+    if(done)break;
+    length+=value.length;
+    if(length>size){await reader.cancel();throw Error('The Excel file contains damaged data.');}
+    text+=xmlDecoder.decode(value,{stream:true});
+   }
+  }finally{reader.releaseLock()}
+  if(length!==size)throw Error('The Excel file contains damaged data.');
+  return text+xmlDecoder.decode();
+ };
+}
+function excelElements(node,name){
+ return Array.from(node.getElementsByTagNameNS('*',name));
+}
+function excelXml(text){
+ const doc=new DOMParser().parseFromString(text,'application/xml');
+ if(doc.doctype||excelElements(doc,'parsererror').length)throw Error('Could not read the Excel sheet.');
+ return doc;
+}
+function excelPart(relationship){
+ const target=relationship.getAttribute('Target')||'';
+ if(relationship.getAttribute('TargetMode')==='External'||!target||
+  /[:\\?#]/.test(target)||target.split('/').includes('..')){
+  throw Error('Could not locate the Excel sheet.');
+ }
+ return target.startsWith('/')?target.slice(1):'xl/'+target;
+}
+function excelDate(value,date1904){
+ if(!/^\d+(?:\.\d+)?$/.test(value)){
+  if(!value)return '';
+  const match=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:T.*)?$/.exec(value);
+  if(!match)throw Error('Invalid date in the spreadsheet.');
+  return [match[1],match[2].padStart(2,'0'),match[3].padStart(2,'0')].join('-');
+ }
+ const serial=Math.floor(Number(value));
+ if(serial>2957003||(!date1904&&serial===60))throw Error('Invalid date in the spreadsheet.');
+ const base=date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,serial<60?31:30);
+ return new Date(base+serial*86400000).toISOString().slice(0,10);
+}
+async function excelPeople(file){
+ const read=await openExcel(file);
+ const workbook=excelXml(await read('xl/workbook.xml'));
+ const sheet=excelElements(workbook,'sheet').find(item=>item.getAttribute('name')==='Contacts');
+ if(!sheet)throw Error('Choose a workbook with a Contacts sheet.');
+ const sheetId=Array.from(sheet.attributes).find(attr=>attr.localName==='id')?.value;
+ const relationships=excelElements(excelXml(await read('xl/_rels/workbook.xml.rels')),'Relationship');
+ const relation=relationships.find(item=>item.getAttribute('Id')===sheetId&&item.getAttribute('Type')?.endsWith('/worksheet'));
+ if(!relation)throw Error('Could not read the Contacts sheet.');
+ const sharedRelation=relationships.find(item=>item.getAttribute('Type')?.endsWith('/sharedStrings'));
+ const cellText=node=>excelElements(node,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+ const shared=sharedRelation?excelElements(excelXml(await read(excelPart(sharedRelation))),'si').map(cellText):[];
+ const sheetData=excelElements(excelXml(await read(excelPart(relation))),'sheetData')[0];
+ if(!sheetData)throw Error('The Contacts sheet is empty.');
+ const rows=excelElements(sheetData,'row').map(row=>{
+  const cells=new Map();
+  for(const cell of excelElements(row,'c')){
+   const col=cell.getAttribute('r')?.match(/^[A-Z]+/)?.[0];
+   if(!col)continue;
+   const type=cell.getAttribute('t');
+   const value=excelElements(cell,'v')[0]?.textContent??'';
+   cells.set(col,(type==='s'?shared[Number(value)]:type==='inlineStr'?cellText(cell):type==='e'?'':value)?.trim()??'');
+  }
+  return cells;
+ });
+ const heading=rows.findIndex(row=>Array.from(row.values()).some(value=>value==='Name'));
+ if(heading<0)throw Error('The Contacts sheet requires a Name header.');
+ const columns=new Map();
+ const excelFields=[...basic,...internal.filter(([key])=>key==='followup'||key==='note')];
+ const keyByHeading=new Map(excelFields.map(([key,label])=>[label.replace(/\s/g,''),key]));
+ for(const [column,headingText] of rows[heading]){
+  const key=keyByHeading.get(headingText.replace(/\s/g,''));
+  if(key)columns.set(key,column);
+ }
+ if(!columns.has('number')&&!rows[heading].get('A'))columns.set('number','A');
+ const date1904=['1','true'].includes(excelElements(workbook,'workbookPr')[0]?.getAttribute('date1904'));
+ const fallbackNumber=columns.get('number')==='A'&&!rows[heading].get('A');
+ return rows.slice(heading+1).map(row=>Object.fromEntries(
+  Array.from(columns,([key,column])=>[key,row.get(column)||''])
+ )).filter(person=>person.name).map(person=>({...person,
+  number:fallbackNumber&&!/^\d+$/.test(numberKey(person.number))?'':person.number,
+  date:excelDate(person.date||'',date1904)
+ }));
+}
+function planExcelAddition(people){
+ const names=new Set(records.map(person=>nameKey(person.name)));
+ const numbers=new Set(records.map(person=>numberKey(person.number)).filter(Boolean));
+ let nextNumber=records.concat(people).reduce((max,person)=>{
+  const n=Number(numberKey(person.number));
+  return Number.isSafeInteger(n)&&n>max?n:max;
+ },0);
+ const added=[];
+ let skipped=0;
+ const conflicts=[];
+ for(const person of people){
+  const key=nameKey(person.name);
+  const number=numberKey(person.number);
+  if(names.has(key)){skipped++;continue}
+  if(number&&numbers.has(number)){conflicts.push(person.number+' '+person.name);continue}
+  const numberText=number?person.number:String(++nextNumber);
+  added.push({...person,number:numberText,id:'p_'+crypto.randomUUID(),history:[]});
+  names.add(key);
+  numbers.add(numberKey(numberText));
+ }
+ return {added,skipped,conflicts};
+}
+async function importExcel(file){
+ const {added,skipped,conflicts}=planExcelAddition(await excelPeople(file));
+ const lines=['New: '+added.length+', already present: '+skipped+' records'];
+ if(conflicts.length){
+  lines.push('Skipped due to duplicate record number: '+conflicts.length+' records');
+  lines.push(conflicts.slice(0,5).join(', ')+(conflicts.length>5?' and more':''));
+ }
+ if(!added.length){alert(lines.join('\n'));return}
+ lines.push('To add: '+added.slice(0,6).map(person=>person.name).join(', ')+(added.length>6?' and more':''));
+ if(!confirm(lines.join('\n')+'\n\nAdd these records?'))return;
+ await commit([...records,...added]);
+ recentExcelIds=added.map(person=>person.id);
+ resetSelection(selected||added[0].id);
+ $('message').textContent=lines[0];
+}
+
+const filenameOrder=new Intl.Collator('en',{numeric:true});
+let recentExcelIds=[];
+let linkedPreview=[];
+function screenshotTargets(people,start,count,recentIds){
+ if(recentIds){
+  if(count!==recentIds.length)throw Error(count+' images selected. The last Excel import added '+recentIds.length+' records.');
+  const byId=new Map(people.map(person=>[person.id,person]));
+  const targets=recentIds.map(id=>byId.get(id));
+  if(targets.some(person=>!person))throw Error('Some records from the last import are no longer available.');
+  return targets;
+ }
+ if(!Number.isSafeInteger(start)||start<1||!count||!Number.isSafeInteger(start+count-1)){
+  throw Error('Enter a valid first record number.');
+ }
+ const byNumber=new Map();
+ for(const person of people){
+  const key=numberKey(person.number);
+  byNumber.set(key,byNumber.has(key)?null:person);
+ }
+ return Array.from({length:count},(_,index)=>{
+  const number=start+index;
+  const person=byNumber.get(String(number));
+  if(!person)throw Error('Record number '+number+' is missing or duplicated.');
+  return person;
+ });
+}
+function screenshotCropBox(width,height,bounds){
+ const [left,top,right,bottom]=bounds;
+ if(bounds.some(value=>!Number.isFinite(value)||value<0||value>100)||left>=right||top>=bottom){
+  throw Error('Enter crop coordinates from 0 to 100 percent.');
+ }
+ const x=Math.round(width*left/100), y=Math.round(height*top/100);
+ const w=Math.round(width*right/100)-x, h=Math.round(height*bottom/100)-y;
+ if(w<1||h<1)throw Error('The crop area is too small.');
+ return [x,y,w,h];
+}
+async function cropLinkedScreenshot(file,bounds){
+ const header=new Uint8Array(await file.slice(0,3).arrayBuffer());
+ const jpeg=header[0]===255&&header[1]===216&&header[2]===255;
+ if(file.size>16*1024*1024||(!jpeg&&!await isPngFile(file)))throw Error(file.name+': choose a PNG or JPEG no larger than 16 MB.');
+ const image=await createImageBitmap(file);
+ try{
+  const [x,y,w,h]=screenshotCropBox(image.width,image.height,bounds);
+  const canvas=el('canvas');
+  canvas.width=w;
+  canvas.height=h;
+  const context=canvas.getContext('2d',{alpha:false});
+  context.fillStyle='#fff';
+  context.fillRect(0,0,w,h);
+  context.drawImage(image,x,y,w,h,0,0,w,h);
+  const data=canvas.toDataURL('image/jpeg',0.88);
+  if(!data.startsWith('data:image/jpeg;')||!validSnapshot(data))throw Error(file.name+': could not save the JPEG. Check the image size.');
+  return data;
+ }finally{image.close()}
+}
+function resetLinkedPreview(){
+ linkedPreview=[];
+ $('linkCards').replaceChildren();
+ $('linkCommit').disabled=true;
+ $('linkStatus').textContent='';
+}
+$('linkOpen').onclick=()=>{
+ if(dirty||$('logtext').value.trim()){alert('Save or cancel your current edit first.');return}
+ $('linkForm').reset();
+ $('linkFileStatus').textContent='No files selected';
+ $('linkRecent').disabled=!recentExcelIds.length;
+ $('linkRecent').checked=!!recentExcelIds.length;
+ $('linkStart').disabled=$('linkRecent').checked;
+ $('linkRecentCount').textContent=recentExcelIds.length?'Last Excel import: '+recentExcelIds.length+' records in import order':'Enter a first record number.';
+ resetLinkedPreview();
+ $('linkDialog').showModal();
+};
+$('chooseLinkFiles').onclick=()=>$('linkFiles').click();
+$('linkFiles').addEventListener('change',()=>{
+ const count=$('linkFiles').files.length;
+ $('linkFileStatus').textContent=count===0?'No files selected':count===1?'1 file selected':count+' files selected';
+});
+$('linkForm').addEventListener('input',()=>{
+ $('linkStart').disabled=$('linkRecent').checked;
+ resetLinkedPreview();
+});
+$('linkClose').onclick=()=>{if(!busy)$('linkDialog').close()};
+$('linkDialog').addEventListener('cancel',event=>{if(busy)event.preventDefault()});
+$('linkDialog').addEventListener('close',()=>{
+ resetLinkedPreview();
+ $('linkFiles').value='';
+});
+$('linkForm').onsubmit=event=>{
+ event.preventDefault();
+ run(async()=>{
+  resetLinkedPreview();
+  const files=Array.from($('linkFiles').files).sort((a,b)=>filenameOrder.compare(a.name,b.name));
+  if(!files.length)throw Error('Choose the PNG or JPEG images for this batch.');
+  if(files.some((file,index)=>index>0&&filenameOrder.compare(files[index-1].name,file.name)===0)){
+   throw Error('Check for duplicate filenames so the order is unambiguous.');
+  }
+  const targets=screenshotTargets(records,snapshotRangeNumber($('linkStart').value),files.length,
+   $('linkRecent').checked?recentExcelIds:null);
+  const inputs=['Left','Top','Right','Bottom'].map(edge=>$('link'+edge).value);
+  if(inputs.some(value=>!value.trim()))throw Error('Enter all four crop coordinates.');
+  const bounds=inputs.map(Number);
+  const enabled=el('div');
+  $('linkControls').inert=true;
+  try{
+   const results=[];
+   for(const [index,file] of files.entries()){
+    $('linkStatus').textContent=(index+1)+' / '+files.length+' images processed';
+    const person=targets[index];
+    const snapshot=await cropLinkedScreenshot(file,bounds);
+    results.push({id:person.id,snapshot});
+    const card=el('section',undefined,'link-card');
+    const label=el('p');
+    const text='No. '+person.number+' '+person.name+' — '+file.name+(person.snapshot?' (replaces existing screenshot)':'');
+    label.textContent=text;
+    const preview=el('img');
+    preview.src=snapshot;
+    preview.alt=text;
+    card.append(label,preview);
+    enabled.append(card);
+   }
+   $('linkCards').replaceChildren(enabled);
+   linkedPreview=results;
+   $('linkCommit').disabled=false;
+   $('linkStatus').textContent=results.length+' matches to review.';
+  }finally{$('linkControls').inert=false;}
+ });
+};
+$('linkCommit').onclick=()=>run(async()=>{
+ if(!linkedPreview.length)return;
+ const updates=new Map(linkedPreview.map(item=>[item.id,item.snapshot]));
+ if(!confirm(updates.size+' screenshots will be saved. Continue?'))return;
+ $('linkControls').inert=true;
+ try{
+  await commit(records.map(person=>updates.has(person.id)?{...person,snapshot:updates.get(person.id)}:person));
+  $('linkDialog').close();
+  resetSelection(selected);
+  $('message').textContent=updates.size+' screenshots saved.';
+ }finally{$('linkControls').inert=false;}
+});
+
+const backupPartSize=100;
+function backupParts(people,setId){
+ const totalParts=Math.max(1,Math.ceil(people.length/backupPartSize));
+ return Array.from({length:totalParts},(_,index)=>({
+  format:'KamoLabManagerParts',version:1,setId,part:index+1,totalParts,totalRecords:people.length,
+  records:people.slice(index*backupPartSize,(index+1)*backupPartSize)
+ }));
+}
+function readBackupParts(parts){
+ const first=parts[0];
+ if(!first||typeof first.setId!=='string'||!first.setId||
+  !Number.isSafeInteger(first.totalRecords)||first.totalRecords<0||
+  first.totalParts!==Math.max(1,Math.ceil(first.totalRecords/backupPartSize))||
+  parts.length!==first.totalParts)throw Error('Select all files of the split backup.');
+ const ordered=new Map();
+ for(const item of parts){
+  if(item?.format!=='KamoLabManagerParts'||item.version!==1||item.setId!==first.setId||
+   item.totalRecords!==first.totalRecords||item.totalParts!==first.totalParts||
+   !Number.isInteger(item.part)||item.part<1||item.part>first.totalParts||ordered.has(item.part)||
+   !Array.isArray(item.records)||
+   item.records.length!==Math.min(backupPartSize,first.totalRecords-(item.part-1)*backupPartSize)){
+   throw Error('Select every file of the same backup exactly once.');
+  }
+  ordered.set(item.part,item.records);
+ }
+ const restored=Array.from({length:first.totalParts},(_,index)=>ordered.get(index+1)).flat();
+ if(!valid(restored))throw Error('The backup contains invalid data or duplicate record IDs.');
+ return restored;
+}
+function backupRecords(parts){
+ if(parts.length===1&&parts[0]?.format==='KamoLabManager'){
+  const data=parts[0];
+  if(![1,2].includes(data.version)||!valid(data.records))throw Error('Invalid backup format.');
+  return data.records;
+ }
+ return readBackupParts(parts);
+}
+function openSplitBackup(){
+ if(dirty||$('logtext').value.trim()){alert('Save your changes first.');return}
+ const setId=crypto.randomUUID();
+ const date=today();
+ const parts=backupParts(records,setId);
+ $('splitInfo').textContent=records.length+' records split into '+parts.length+' files. Save all parts.';
+ $('splitFiles').replaceChildren(...parts.map(part=>{
+  const button=el('button',part.part+' / '+part.totalParts+' — save ('+part.records.length+' records)');
+  button.onclick=()=>download(
+   'KamoLab_Manager_'+date+'_'+setId.slice(0,8)+'_part'+String(part.part).padStart(3,'0')+'.json',
+   JSON.stringify(part),'application/json');
+  return button;
+ }));
+ $('splitDialog').showModal();
+}
+$('splitBackup').onclick=openSplitBackup;
+$('splitDialog').addEventListener('close',()=>$('splitFiles').replaceChildren());
+let persistentStorage;
+async function requestPersistentStorage(){
+ try{persistentStorage=await navigator.storage?.persist?.()}
+ catch{persistentStorage=undefined}
+ await showStorageCapacity();
+}
+function storageSize(bytes){
+ if(!Number.isFinite(bytes))return 'Unavailable';
+ if(bytes>=1024**3)return (bytes/1024**3).toFixed(2)+' GB';
+ return (bytes/1024**2).toFixed(2)+' MB';
+}
+async function showStorageCapacity(){
+ let estimate;
+ try{estimate=await navigator.storage?.estimate?.()}catch{}
+ const state=persistentStorage===true?'Granted':persistentStorage===false?'Not granted':'Unavailable';
+ $('storageCapacity').textContent='Browser storage estimate: '+storageSize(estimate?.usage)+' / '+
+  storageSize(estimate?.quota)+' · Persistent storage: '+state;
+}
+
+function pick(target){
+ if(!guard())return;
+ mode=target;
+ $('file').multiple=target==='restore';
+ $('file').accept=target==='excel'?'.xlsx':target==='csv'?'.csv':'.json';
+ $('file').value='';
+ $('file').click();
+}
+$('restore').onclick=()=>pick('restore');
+$('import').onclick=()=>pick('csv');
+$('excelImport').onclick=()=>pick('excel');
+$('profileImport').onclick=()=>pick('profiles');
+$('file').onchange=()=>{
+ const files=Array.from($('file').files);
+ if(!files.length)return;
+ const target=mode;
+ run(async()=>{
+  const [file]=files;
+  if(target==='excel'){await importExcel(file);return}
+  if(target==='csv'){await importCSV(await file.text());return}
+  const data=[];
+  for(const part of files)data.push(JSON.parse((await part.text()).replace(/^\uFEFF/,'')));
+  if(target==='profiles'){await importProfiles(data[0]);return}
+  const restored=backupRecords(data);
+  if(!confirm('Replace current data with '+restored.length+' records from the backup?'))return;
+  await commit(restored);
+  resetSelection(records.at(-1)?.id);
+ });
+};
+$('stats').onclick=()=>{let m=new Map();for(let r of records){let k=countryKey(r.country)||'Unspecified';m.set(k,(m.get(k)||0)+1)}let table=el('table');for(let [k,v] of [...m].sort((a,b)=>b[1]-a[1])){let tr=el('tr');tr.append(el('td',k),el('td',v+' records'));table.append(tr)}$('modalTitle').textContent='By country ('+records.length+' records)';$('modalBody').replaceChildren(table);$('modal').showModal()};$('close').onclick=()=>$('modal').close();window.addEventListener('beforeunload',e=>{if(busy||dirty||$('logtext').value.trim()){e.preventDefault();e.returnValue=''}});run(async()=>{
+ const saved=await openStorage();
+ if(!valid(saved.records))throw Error('The saved database has an unsupported format.');
+ records=saved.records;
+ revision=saved.revision;
+ resetSelection(records.at(-1)?.id);
+ if(!records.length)$('new').click();
+ void requestPersistentStorage();
+},true);
+</script></html>
