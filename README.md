@@ -1,5 +1,7 @@
 # KamoLab Manager
 
+kamoLabManager is a tool to easily manage your Excel data and images together.
+
 Support This Project & Custom Development:
 
 KamoLab Manager is free and open-source under the MIT License.
